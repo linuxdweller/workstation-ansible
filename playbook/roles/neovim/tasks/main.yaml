@@ -19,10 +19,10 @@
 
 - name: Download NeoVim appimage
   ansible.builtin.get_url:
-    url: https://github.com/neovim/neovim/releases/download/{{ neovim_version }}/nvim.appimage
+    url: https://github.com/neovim/neovim/releases/download/{{ neovim_version }}/nvim-linux-x86_64.appimage
+    checksum: sha256:https://github.com/neovim/neovim/releases/download/{{ neovim_version }}/nvim-linux-x86_64.appimage.sha256sum
     dest: /tmp/neovim.appimage
     mode: "755"
-    force: true
   when: not is_neovim_present
 
 - name: Install NeoVim appimage by copying it
