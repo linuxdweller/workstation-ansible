@@ -108,13 +108,6 @@
     global: true
     state: latest
 
-- name: Emmet abbreviation language server is installed
-  become: true
-  community.general.npm:
-    name: emmet-ls
-    global: true
-    state: latest
-
 - name: Tailwind language server is installed
   become: true
   community.general.npm:

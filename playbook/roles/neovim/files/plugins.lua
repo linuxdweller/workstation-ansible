@@ -12,7 +12,6 @@ return {
         "astro",
         "clangd",
         "dockerls",
-        "emmet_ls",
         "gopls",
         "helm_ls",
         "pyright",

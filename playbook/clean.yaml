@@ -65,3 +65,10 @@
         executable: /usr/bin/pip3
         extra_args: "{{ '--break-system-packages' if 'debian-bookworm' == os_release else ''}}"
         state: absent
+
+    - name: Old Emmet language server is absent
+      become: true
+      community.general.npm:
+        name: emmet-ls
+        global: true
+        state: absent
