@@ -57,7 +57,7 @@ return {
     "saghen/blink.cmp",
     lazy = false,
     dependencies = { "rafamadriz/friendly-snippets" },
-    version = "v0.*",
+    version = "v1.*",
     opts = {
       keymap = {
         preset = "super-tab"
@@ -66,7 +66,6 @@ return {
         documentation = {
           auto_show = true,
           auto_show_delay_ms = 50,
-          update_delay_ms = 50
         }
       }
     }
