@@ -25,77 +25,17 @@ Why not manage dotfiles like everyone else?
 
 ## Usage
 
-### How-To Manage Machine with GitLab State
+### How-to create a remote machine
 
-Set environment variables to configure Terraform to use GitLab managed state.
-It is recommended to do so with the following `.env` snippet:
+Make sure `kubectl` has the correct context to connect to a cluster with KubeVirt.
 
-```bash
-# Inside .env
-# Authentication details for GitLab managed Terraform state.
-export GITLAB_USER='Lior'
-# Full api access is required, just read_repository and write_repository are not enough.
-export GITLAB_TOKEN='glpat-xxxxxxxxxxxxxxxxxxxx'
+Validate `inventory/workstation.kubevirt.yaml` contains the correct SSH jump host
+required for connecting to the VM inside the pod network.
 
-# Immitating CI environment variables.
-export CI_PROJECT_ID='35'
-export CI_API_V4_URL='https://git.houseofkummer.com/api/v4'
-export CI_ENVIRONMENT_NAME='workstation'
-
-# Terraform state configuration.
-export TF_HTTP_ADDRESS="${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/terraform/state/${CI_ENVIRONMENT_NAME}"
-export TF_HTTP_LOCK_ADDRESS="${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/terraform/state/${CI_ENVIRONMENT_NAME}/lock"
-export TF_HTTP_LOCK_METHOD='POST'
-export TF_HTTP_UNLOCK_ADDRESS="${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/terraform/state/${CI_ENVIRONMENT_NAME}/lock"
-export TF_HTTP_UNLOCK_METHOD='DELETE'
-export TF_HTTP_USERNAME="${GITLAB_USER}"
-export TF_HTTP_PASSWORD="${GITLAB_TOKEN}"
-```
-
-Go to `terraform` directory, initialize Terraform and apply the module:
+Apply the KubeVirt machine:
 
 ```
-cd terraform
-terraform init
-terraform apply
-```
-
-Go to `playbook` directory, install dependencies in a virtual environment,
-and install Galaxy requirements:
-
-```
-cd ../playbook
-python3 -m venv .venv
-source .venv/bin/activate
-pip install --requirement requirements.txt
-ansible-galaxy collection install --requirements requirements.yaml
-```
-
-Run `main.yaml` playbook:
-
-```
-ansible-playbook --inventory=inventory main.yaml
-```
-
-The development environment should be all set up.
-[Check out the Gotchas section for further setup instructions.](#gotchas)
-
-### How-To Create Machine with Local State
-
-Change configurations to use local Terraform state:
-
-```
-sed 's/lkummer\.homelab\.terraform_http/lkummer\.homelab\.terraform_local/' -i playbook/inventory/workstation.yaml
-echo 'tfstate_path: ../terraform/terraform.tfstate' >> playbook/inventory/workstation.yaml
-sed '/backend "http" {}/d' -i terraform/versions.tf
-```
-
-Go to `terraform` directory, initialize Terraform and apply the module:
-
-```
-cd terraform
-terraform init
-terraform apply
+kubectl apply --kustomize manifests/development
 ```
 
 Go to `playbook` directory, install dependencies in a virtual environment,
@@ -118,7 +58,7 @@ ansible-playbook --inventory=inventory main.yaml
 The development environment should be all set up.
 [Check out the Gotchas section for further setup instructions.](#gotchas)
 
-### How-To Apply To Local Machine
+### How-to apply to local machine
 
 The playbook works best on Ubuntu 22.04 and Debian 12.
 It is recommended to use a Debian 12 VM.
