@@ -1,0 +1,57 @@
+apiVersion: kubevirt.io/v1
+kind: VirtualMachine
+metadata:
+  name: workstation
+spec:
+  running: true
+  template:
+    metadata:
+      labels:
+        kubevirt.io/domain: workstation
+    spec:
+      domain:
+        cpu:
+          cores: 8
+          model: host-passthrough
+        devices:
+          disks:
+          - disk:
+              bus: virtio
+            name: bootdisk
+          - cdrom:
+              bus: sata
+              readonly: true
+            name: cloudinitdisk
+          interfaces:
+            - name: default
+              masquerade: {}
+        machine:
+          type: q35
+        resources:
+          requests:
+            memory: 32G
+      networks:
+        - name: default
+          pod: {}
+      volumes:
+      - name: bootdisk
+        persistentVolumeClaim:
+          claimName: workstation
+      - name: cloudinitdisk
+        cloudInitNoCloud:
+          userData: |
+            #cloud-config
+            users:
+              - name: lior
+                sudo: ALL=(ALL) NOPASSWD:ALL
+                shell: /bin/bash
+                ssh-authorized-keys:
+                  - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICmTzPVmwo0Q7txYnDkD2ubmRxLUBP1MB5x5j8+v0hK8 lior-workstation
+            packages:
+              - qemu-guest-agent
+            runcmd:
+              - - systemctl
+                - enable
+                - --now
+                - qemu-guest-agent.service
+            hostname: workstation
