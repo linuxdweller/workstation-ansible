@@ -1,22 +1,24 @@
 ---
-- name: Keyrings folder is present
+- name: Helm dependencies are installed
   become: true
-  ansible.builtin.file:
-    path: /etc/apt/keyrings
-    state: directory
-    mode: "1755"
+  ansible.builtin.apt:
+    name:
+      - curl
+      - gpg
+      - apt-transport-https
+    state: present
 
 - name: Helm GPG key is present
   become: true
-  ansible.builtin.get_url:
-    url: "{{ helm_apt_key_url }}"
-    dest: /etc/apt/keyrings/helm.asc
-    mode: "644"
+  ansible.builtin.shell:
+    cmd: curl -fsSL {{ helm_apt_key_url }} | gpg --dearmor | tee /usr/share/keyrings/helm.gpg > /dev/null
+    creates: /usr/share/keyrings/helm.gpg
 
 - name: Helm package repository is present
   become: true
   ansible.builtin.apt_repository:
     repo: "{{ helm_apt_repository }}"
+    filename: helm-stable-debian
 
 - name: Latest Helm is installed
   become: true

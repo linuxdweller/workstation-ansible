@@ -1,6 +1,7 @@
 ---
 - name: Main
-  hosts: debug-development-workstation
+  hosts: localhost
+  connection: local
   roles:
     - role: group_distributions
     - role: ohmyzsh

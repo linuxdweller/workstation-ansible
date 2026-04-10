@@ -35,6 +35,12 @@
     value: "true"
     scope: global
 
+- name: Git editor is set to nvim
+  community.general.git_config:
+    name: core.editor
+    value: nvim
+    scope: global
+
 - name: Git is configured to run global hooks
   community.general.git_config:
     name: core.hooksPath
