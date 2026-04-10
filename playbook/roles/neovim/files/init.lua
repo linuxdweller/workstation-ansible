@@ -42,3 +42,5 @@ vim.filetype.add({
     [".*/templates/.*%.txt"] = "helm",
   },
 })
+
+vim.o.clipboard = "unnamedplus"

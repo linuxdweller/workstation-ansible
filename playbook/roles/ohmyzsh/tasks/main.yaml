@@ -58,11 +58,6 @@
     extra_args: "{{ '--break-system-packages' if 'debian-bookworm' == os_release else '' }}"
     state: latest
 
-- name: Poetry is installed for Zsh plugin
-  community.general.pipx:
-    name: poetry
-    state: latest
-
 - name: Node is present for installing Bitwarden CLI with npm
   become: true
   ansible.builtin.apt:
