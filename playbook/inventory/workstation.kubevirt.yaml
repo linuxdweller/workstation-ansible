@@ -1,7 +1,7 @@
 ---
 plugin: kubevirt.core.kubevirt
 namespaces:
-  - debug
+  - workstation
 compose:
   ansible_ssh_common_args: >
-    "-o ProxyCommand='ssh -W %h:%p -q 10.1.0.10'"
+    "-o ProxyCommand='ssh -W %h:%p -q 10.129.1.2'"

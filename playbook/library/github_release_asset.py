@@ -3,7 +3,7 @@
 from io import BytesIO
 from subprocess import CalledProcessError, TimeoutExpired, run
 from typing import Optional, Pattern
-from tarfile import TarFile
+from tarfile import TarFile, is_tarfile
 from gzip import GzipFile
 from pathlib import Path
 import re
@@ -80,20 +80,27 @@ def fetch_and_extract(url: str, executable_name: str):
     asset_response = requests.get(url, timeout=120)
     print(asset_response.status_code)
     with GzipFile(fileobj=BytesIO(asset_response.content)) as asset_archive:
-        with TarFile(fileobj=asset_archive) as asset:
-            executables = [
-                file
-                for file in asset.getmembers()
-                if file.mode & 0b0001000000 == 0b0001000000
-            ]
-            if len(executables) != 1:
-                raise ArchiveExtractionError()
-            executable = asset.extractfile(executables[0])
-            executable_path = Path("/usr/local/bin") / executable_name
-            if executable:
-                with executable_path.open("wb") as executable_file:
-                    executable_file.write(executable.read())
-                executable_path.chmod(0o755)
+        executable_path = Path("/usr/local/bin") / executable_name
+        if is_tarfile(asset_archive):
+            asset_archive.seek(0)
+            with TarFile(fileobj=asset_archive) as asset:
+                executables = [
+                    file
+                    for file in asset.getmembers()
+                    if file.mode & 0b0001000000 == 0b0001000000
+                ]
+                if len(executables) != 1:
+                    raise ArchiveExtractionError()
+                executable = asset.extractfile(executables[0])
+                if executable:
+                    with executable_path.open("wb") as executable_file:
+                        executable_file.write(executable.read())
+                    executable_path.chmod(0o755)
+        else:
+            asset_archive.seek(0)
+            with executable_path.open("wb") as executable_file:
+                executable_file.write(asset_archive.read())
+            executable_path.chmod(0o755)
 
 
 def remove_executable(executable_name: str) -> bool:
