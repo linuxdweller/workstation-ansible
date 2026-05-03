@@ -22,6 +22,7 @@
     url: https://github.com/neovim/neovim/releases/download/{{ neovim_version }}/nvim-linux-x86_64.appimage
     dest: /tmp/neovim.appimage
     mode: "755"
+  when: not is_neovim_present
 
 - name: Install NeoVim appimage by copying it
   become: true
@@ -30,6 +31,7 @@
     remote_src: true
     dest: /usr/local/bin/nvim
     mode: "0755"
+  when: not is_neovim_present
 
 - name: Lazy.nvim repository is cloned
   ansible.builtin.git:
