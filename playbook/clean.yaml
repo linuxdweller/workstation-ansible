@@ -72,3 +72,13 @@
         name: emmet-ls
         global: true
         state: absent
+
+    - name: Lazy.nvim install directory is absent
+      ansible.builtin.file:
+        path: ~/.local/share/nvim/lazy
+        state: absent
+
+    - name: Lazy.nvim lockfile is absent
+      ansible.builtin.file:
+        path: ~/.config/nvim/lazy-lock.json
+        state: absent

@@ -33,23 +33,16 @@
     mode: "0755"
   when: not is_neovim_present
 
-- name: Lazy.nvim repository is cloned
-  ansible.builtin.git:
-    repo: https://github.com/folke/lazy.nvim.git
-    dest: ~/.local/share/nvim/lazy/lazy.nvim
-    version: stable
-    force: true
-
 - name: NeoVim config directory is present
   ansible.builtin.file:
     path: ~/.config/nvim
     state: directory
     mode: "1744"
 
-- name: Lazy.nvim lockfile is present
+- name: NeoVim plugin lockfile is present
   ansible.builtin.copy:
-    src: lazy-lock.json
-    dest: ~/.config/nvim/lazy-lock.json
+    src: nvim-pack-lock.json
+    dest: ~/.config/nvim/nvim-pack-lock.json
     mode: "0644"
 
 - name: NeoVim config is present

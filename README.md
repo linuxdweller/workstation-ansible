@@ -97,17 +97,17 @@ The development environment should be all set up.
 
 ### How-To Add Updated NeoVim Plugins Lockfile
 
-To update NeoVim plugins, use `lazy.nvim` and copy the updated lockfile to the `neovim` role:
+Run `:lua vim.pack.update()` inside `nvim` on the workstation, confirm the
+update buffer, then fetch the refreshed lockfile back into the role with an
+ansible ad hoc command (run from `playbook/`):
 
 ```
-cp ~/.config/nvim/lazy-lock.json playbook/roles/neovim/files
+ansible --inventory=inventory workstation-development-workstation \
+  --module-name=ansible.builtin.fetch \
+  --args="src=~/.config/nvim/nvim-pack-lock.json dest=roles/neovim/files/ flat=yes"
 ```
 
-Or use `scp` to copy the lockfile from remote machine:
-
-```
-scp stirring-octopus@192.168.0.184:~/.config/nvim/lazy-lock.json playbook/roles/neovim/files
-```
+Commit the updated `nvim-pack-lock.json` to the repository.
 
 You can now commit the updated lockfile to the repository.
 

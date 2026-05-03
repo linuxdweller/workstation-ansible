@@ -39,4 +39,11 @@
       github_release_asset:
         repo: golangci/golangci-lint
         asset_pattern: linux-386\.tar\.gz
+    - name: tree sitter CLI is present
+      become: true
+      github_release_asset:
+        repo: tree-sitter/tree-sitter
+        asset_pattern: linux-x64\.gz
+        release: v0.25.10
+
     # TODO Add pdfcpu? Need lzma support in github_release_asset module.
