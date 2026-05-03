@@ -5,8 +5,6 @@ return {
       "saghen/blink.cmp"
     },
     config = function()
-      local lspconfig = require("lspconfig")
-      local capabilities = require("blink.cmp").get_lsp_capabilities()
       local servers = {
         "ansiblels",
         "astro",
@@ -21,11 +19,8 @@ return {
         "ts_ls",
         "yamlls",
       }
-      for _, lsp in pairs(servers) do
-        lspconfig[lsp].setup {
-          capabilities = capabilities
-        }
-      end
+      vim.lsp.config('*', { capabilities = require("blink.cmp").get_lsp_capabilities() })
+      vim.lsp.enable(servers)
     end
   },
   {
@@ -102,9 +97,8 @@ return {
   },
   {
     "nvim-treesitter/nvim-treesitter",
-    main = "nvim-treesitter.configs",
-    opts = {
-      ensure_installed = {
+    config = function()
+      local parsers = {
         "bash",
         "c",
         "cmake",
@@ -130,84 +124,27 @@ return {
         "tsx",
         "typescript",
         "yaml",
-      },
-      auto_install = true,
-      highlight = {
-        enable = true,
-      },
-      textobjects = {
-        -- For more queries see:
-        -- https://github.com/nvim-treesitter/nvim-treesitter-textobjects/tree/master/queries
-        select = {
-          enable = true,
-          lookahead = true,
-          keymaps = {
-            ["af"] = { query = "@function.outer" },
-            ["if"] = { query = "@function.inner" },
-            ["ac"] = { query = "@class.outer" },
-            ["ic"] = { query = "@class.inner" },
-            ["al"] = { query = "@loop.outer" },
-            ["il"] = { query = "@loop.inner" },
-            ["ai"] = { query = "@conditional.outer"},
-            ["ii"] = { query = "@conditional.inner"},
-            ["ab"] = { query = "@block.outer" },
-            ["ib"] = { query = "@block.inner" },
-            ["a/"] = { query = "@comment.outer" },
-            ["i/"] = { query = "@comment.inner" },
-            ["as"] = { query = "@scope", query_group = "locals" },
-          },
-        },
-        swap = {
-          enable = true,
-          swap_next = {
-            ["<leader>]p"] = { query = "@parameter.inner" },
-            ["<leader>]m"] = { query = "@function.outer" },
-            ["<leader>]]"] = { query = "@class.outer" },
-            ["<leader>]l"] = { query = "@loop.outer" },
-            ["<leader>]i"] = { query = "@conditional.outer" },
-          },
-          swap_previous = {
-            ["<leader>[p"] = { query = "@parameter.inner" },
-            ["<leader>[m"] = { query = "@function.outer" },
-            ["<leader>[]"] = { query = "@class.outer" },
-            ["<leader>[l"] = { query = "@loop.outer" },
-            ["<leader>[i"] = { query = "@conditional.outer" },
-          },
-        },
-        move = {
-          enable = true,
-          set_jumps = true,
-          goto_next_start = {
-            ["]p"] = { query = "@parameter.inner" },
-            ["]m"] = { query = "@function.inner" },
-            ["]]"] = { query = "@class.inner", desc = "Next class start" },
-            ["]l"] = { query = "@loop.inner" },
-            ["]i"] = { query = "@conditional.inner" },
-          },
-          goto_next_end = {
-            ["]P"] = { query = "@parameter.inner" },
-            ["]M"] = { query = "@function.inner" },
-            ["]["] = { query = "@class.inner" },
-            ["]L"] = { query = "@loop.inner" },
-            ["]I"] = { query = "@conditional.inner" },
-          },
-          goto_previous_start = {
-            ["[p"] = { query = "@parameter.inner" },
-            ["[m"] = { query = "@function.inner" },
-            ["[["] = { query = "@class.inner" },
-            ["[l"] = { query = "@loop.inner" },
-            ["[i"] = { query = "@conditional.inner" },
-          },
-          goto_previous_end = {
-            ["[P"] = { query = "@parameter.inner" },
-            ["[M"] = { query = "@function.inner" },
-            ["[]"] = { query = "@class.inner" },
-            ["[L"] = { query = "@loop.inner" },
-            ["[I"] = { query = "@conditional.inner" },
-          }
-        },
       }
-    }
+      local ts = require 'nvim-treesitter'
+      for _, parser in ipairs(parsers) do
+        ts.install(parser)
+      end
+      -- Not every tree-sitter parser is the same as the file type detected
+      -- So the patterns need to be registered more cleverly
+      local patterns = {}
+      for _, parser in ipairs(parsers) do
+          local parser_patterns = vim.treesitter.language.get_filetypes(parser)
+          for _, pp in pairs(parser_patterns) do
+              table.insert(patterns, pp)
+          end
+      end
+      vim.api.nvim_create_autocmd('FileType', {
+        pattern = patterns,
+        callback = function()
+            vim.treesitter.start()
+        end,
+      })
+    end
   },
   {
     "nvim-treesitter/nvim-treesitter-textobjects",
@@ -307,12 +244,6 @@ return {
         enabled = false
       }
     }
-  },
-  {
-    "ggandor/leap.nvim",
-    config = function()
-      require("leap").set_default_keymaps()
-    end
   },
   "tpope/vim-sleuth"
 }

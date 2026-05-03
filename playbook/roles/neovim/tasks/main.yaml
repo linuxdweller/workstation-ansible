@@ -20,7 +20,6 @@
 - name: Download NeoVim appimage
   ansible.builtin.get_url:
     url: https://github.com/neovim/neovim/releases/download/{{ neovim_version }}/nvim-linux-x86_64.appimage
-    checksum: sha256:https://github.com/neovim/neovim/releases/download/{{ neovim_version }}/nvim-linux-x86_64.appimage.sha256sum
     dest: /tmp/neovim.appimage
     mode: "755"
 

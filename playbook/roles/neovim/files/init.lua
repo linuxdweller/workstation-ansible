@@ -19,11 +19,9 @@ vim.opt.tabstop = 2
 vim.api.nvim_set_keymap('n', '<leader>rn', '', {noremap = true, callback = vim.lsp.buf.rename})
 
 -- Prevent focusing on the hover popup.
--- See https://github.com/neovim/nvim-lspconfig/issues/1037
-vim.lsp.handlers['textDocument/hover'] = vim.lsp.with(vim.lsp.handlers.hover, {
-  focusable = false,
-  border = 'rounded'
-})
+vim.keymap.set('n', 'K', function()
+  vim.lsp.buf.hover({ focusable = false, border = 'rounded' })
+end)
 
 -- Statusline
 vim.api.nvim_set_hl(0, "StatusLine1", {bg="bg", fg="#8F99BC"})
@@ -44,3 +42,6 @@ vim.filetype.add({
 })
 
 vim.o.clipboard = "unnamedplus"
+
+-- Show inline diagnostics.
+vim.diagnostic.config({ virtual_text = true })
